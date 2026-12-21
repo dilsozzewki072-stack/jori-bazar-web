@@ -1,1 +1,422 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Joury Bazar — جۆری بازار</title>
+  <style>
+    :root {
+      --bg: #f7f6f3;
+      --card: #ffffff;
+      --ink: #18181b;
+      --muted: #64748b;
+      --accent: #ea580c;
+      --accent-soft: #fff7ed;
+      --brand: #6d28d9;
+      --line: #e5e7eb;
+      --ok: #15803d;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255,255,255,.95); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line); padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .brand-row { display: flex; align-items: center; gap: 10px; }
+    .logo-badge {
+      width: 38px; height: 38px; border-radius: 999px; background: var(--accent-soft);
+      border: 1px solid #fed7aa; display: grid; place-items: center; font-weight: 800; color: var(--accent);
+    }
+    .pro-tag { background: var(--brand); color: #fff; font-size: 11px; padding: 2px 7px; border-radius: 6px; font-weight: 700; margin-inline-end: 6px; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 14px; }
+    .promo {
+      background: var(--accent-soft); border: 1px solid #fed7aa; border-radius: 12px;
+      padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 13px; margin-bottom: 12px;
+    }
+    .promo span.pill { background: var(--accent); color: #fff; padding: 3px 9px; border-radius: 999px; font-weight: 700; font-size: 12px; white-space: nowrap; }
+    .search-box input {
+      width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line);
+      background: #fff; font-size: 15px; outline: none;
+    }
+    .hero {
+      margin-top: 12px; border-radius: 18px; padding: 18px; color: #fff;
+      background: linear-gradient(120deg, #1e293b 0%, #ea580c 100%);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 22px; }
+    .hero p { margin: 0; opacity: .92; font-size: 14px; }
+    .cats { display: flex; gap: 8px; overflow-x: auto; padding: 12px 2px; scrollbar-width: none; }
+    .cat-btn {
+      border: 1px solid var(--line); background: #fff; color: var(--ink);
+      padding: 8px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .cat-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      padding: 10px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .thumb-wrap { position: relative; background: #f3f4f6; border-radius: 12px; aspect-ratio: 4/3; display: grid; place-items: center; overflow: hidden; }
+    .thumb-emoji { font-size: 46px; }
+    .plus-btn {
+      position: absolute; bottom: 8px; inset-inline-end: 8px;
+      width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--line);
+      background: #fff; color: var(--ink); font-size: 20px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,.12);
+    }
+    .title { font-weight: 700; font-size: 14px; margin-top: 8px; }
+    .meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .price { font-weight: 800; font-size: 14px; margin-top: 6px; color: var(--ink); }
+    .panel {
+      margin-top: 18px; background: #fff; border: 1px solid var(--line);
+      border-radius: 16px; padding: 14px;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+    input, select, textarea, button { font-family: inherit; }
+    .field { flex: 1; min-width: 180px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); font-size: 14px; }
+    .btn { padding: 11px 14px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; font-size: 14px; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-dark { background: #18181b; color: #fff; }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
+    .qty-ctrl { display: flex; align-items: center; gap: 6px; }
+    .qty-ctrl button { width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer; font-weight: 700; }
+    .fib-box { background: #fafafa; border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-top: 10px; font-size: 13px; }
+    .note-warn { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .out-box { margin-top: 12px; background: #0f172a; color: #e2e8f0; border-radius: 12px; padding: 12px; font-size: 12px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-row">
+      <div class="logo-badge">JB</div>
+      <div>
+        <span class="pro-tag">PRO</span>
+        <strong id="brandName">Joury Bazar</strong>
+        <div id="brandSub" style="font-size:11px;color:var(--muted);">هەمی پشکێن مارکێتێ</div>
+      </div>
+    </div>
+    <select id="langSelect" onchange="changeLang()">
+      <option value="ku">کوردی (بادینی)</option>
+      <option value="ar">العربية</option>
+      <option value="en">English</option>
+    </select>
+  </header>
 
+  <div class="wrap">
+    <div class="promo">
+      <div id="promoText">گەهاندنا بێ بەرامبەر بۆ ٣ داخوازیێن داهاتی</div>
+      <span class="pill" id="promoPill">دەمێ دیارکری</span>
+    </div>
+
+    <div class="search-box">
+      <input id="searchInput" type="text" oninput="renderProducts()" />
+    </div>
+
+    <div class="hero">
+      <div>
+        <h1 id="heroTitle">هەمی پشکێن جۆری بازار ل ئێک جهـ</h1>
+        <p id="heroSub">خوارن، ڤەخوارن، گۆشت، پاقژکەر، و سەفەریات — ب سەبەتە، GPS، و FIB</p>
+      </div>
+      <button class="btn btn-dark" onclick="scrollToCart()" id="cartJumpBtn">سەبەتە (0)</button>
+    </div>
+
+    <div class="cats" id="catBar"></div>
+    <div class="grid" id="productGrid"></div>
+
+    <div class="panel" id="cartPanel">
+      <h3 style="margin:0 0 8px;" id="cartTitle">سەبەتا کڕینێ</h3>
+      <div id="cartList"></div>
+      <div id="minOrderNote" class="note-warn"></div>
+      <div style="margin-top:10px;font-size:16px;font-weight:800;" id="totalRow">کۆم: 0 IQD</div>
+
+      <div class="row">
+        <input id="custName" class="field" type="text" />
+        <input id="custPhone" class="field" type="tel" />
+      </div>
+      <div class="row">
+        <select id="deliveryType" class="field">
+          <option value="motor" id="optMotor">گەهاندن ب مۆتۆرێ</option>
+          <option value="taxi" id="optTaxi">گەهاندن ب تاکسیێ</option>
+          <option value="pickup" id="optPickup">وەرگرتن ژ مارکێتێ</option>
+        </select>
+        <button class="btn btn-dark" type="button" onclick="grabGPS()" id="gpsBtn">دیارکرنا جهی (GPS)</button>
+      </div>
+      <div id="gpsStatus" class="note-warn"></div>
+      <textarea id="orderNote" class="field" rows="2" style="width:100%;margin-top:8px;"></textarea>
+
+      <div class="fib-box">
+        <strong id="fibTitle">پارەدان ب FIB (First Iraqi Bank)</strong>
+        <div id="fibDesc" style="margin-top:4px;">حساب/لینکێ FIB یێ مارکێتێ ل ڤێرە دێ هێتە نیشاندان؛ پشتی هنارتنا پارەی، کۆدێ پسوولێ یان پشتڕاستکرنا دەستی د داخوازیێ دا تۆمار بکە.</div>
+        <div class="row">
+          <select id="payMethod" class="field">
+            <option value="fib_transfer" id="payFib">FIB Transfer / QR</option>
+            <option value="cash_on_delivery" id="payCash">Cash on Delivery</option>
+          </select>
+          <input id="fibRef" class="field" type="text" />
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:12px;">
+        <button class="btn btn-ok" type="button" onclick="sendToStoreWA()" id="sendStoreBtn" style="flex:1;">هنارتنا داخوازیێ بۆ مارکێتێ (WhatsApp)</button>
+        <button class="btn btn-primary" type="button" onclick="buildDriverDispatch()" id="driverBtn">کورتەیا AI بۆ تاکسی/مۆتۆرێ</button>
+      </div>
+
+      <div id="aiDispatchBox" class="out-box" style="display:none;"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORE_WHATSAPP = "9647500000000"; // ژمارا وەتسئەپا جۆری بازار ب فۆرماتا نێودەولەتی
+    const MIN_ORDER_IQD = 5000;
+
+    const UI = {
+      ku: {
+        dir: "rtl", sub: "هەمی پشکێن مارکێتێ", promo: "گەهاندنا بێ بەرامبەر بۆ ٣ داخوازیێن داهاتی",
+        pill: "دەمێ دیارکری", search: "ل خوارن، ڤەخوارن، پاقژکەر، یان سەفەریاتێ بگەڕێ...",
+        heroTitle: "هەمی پشکێن جۆری بازار ل ئێک جهـ",
+        heroSub: "خوارن، ڤەخوارن، گۆشت، پاقژکەر، و سەفەریات — ب سەبەتە، GPS، و FIB",
+        cartJump: "سەبەتە", cartTitle: "سەبەتا کڕینێ", empty: "سەبەتا تە یا ڤالایە.",
+        minNote: "کێمترین داخوازی بۆ ناردنێ: 5,000 IQD",
+        total: "کۆم", curr: "IQD", namePh: "ناڤێ کڕیاری", phonePh: "ژمارا مۆبایلێ (0750...)",
+        motor: "گەهاندن ب مۆتۆرێ", taxi: "گەهاندن ب تاکسیێ", pickup: "وەرگرتن ژ مارکێتێ",
+        gps: "دیارکرنا جهی (GPS)", notePh: "تێبینی (نموونە: گۆشت بێ چەوری، زوو بگەهیت)",
+        fibTitle: "پارەدان ب FIB (First Iraqi Bank)",
+        fibDesc: "بڕا پارەی ب FIB (دەڤەرا دهۆکێ و سەرتاسەری) بنێرە و ژمارە/تێبینیا پسوولێ ل خوارێ بنڤیسە.",
+        payFib: "FIB (لینک / QR / پسوولە)", payCash: "پارێ دەستی ل دەمێ گەهاندنێ",
+        fibRefPh: "ژمارا پسوولێ یان تێبینیا FIB (بۆ دیمۆیێ)",
+        sendStore: "هنارتنا داخوازیێ بۆ مارکێتێ (WhatsApp)",
+        driverBtn: "کورتەیا AI بۆ تاکسی/مۆتۆرێ",
+        weightNote: "بهایێ تەخمینی (پشتی کێشانێ دهێتە پشتڕاستکرن)",
+        cats: { all: "هەمی", food: "خوارن و گۆشت", drinks: "ڤەخوارن", cleaning: "پاقژکەر", travel: "سەفەریات" }
+      },
+      ar: {
+        dir: "rtl", sub: "جميع أقسام الماركت", promo: "توصيل مجاني لأول ٣ طلبات قادمة",
+        pill: "لفترة محدودة", search: "ابحث عن طعام، مشروبات، منظفات، أو سفريات...",
+        heroTitle: "جميع أقسام جوري بازار في مكان واحد",
+        heroSub: "طعام، مشروبات، لحوم، منظفات، وسفريات — سلة، GPS، و FIB",
+        cartJump: "السلة", cartTitle: "سلة المشتريات", empty: "السلة فارغة.",
+        minNote: "الحد الأدنى للطلب: 5,000 IQD",
+        total: "المجموع", curr: "د.ع", namePh: "اسم الزبون", phonePh: "رقم الهاتف (0750...)",
+        motor: "توصيل بالدراجة (موتور)", taxi: "توصيل بالتكسي", pickup: "استلام من الماركت",
+        gps: "تحديد الموقع (GPS)", notePh: "ملاحظات (مثال: لحم بدون دهن)",
+        fibTitle: "الدفع عبر FIB (المصرف العراقي الأول)",
+        fibDesc: "أرسل المبلغ عبر FIB وأدخل رقم أو ملاحظة الإيصال أدناه.",
+        payFib: "FIB (تحويل / QR / إيصال)", payCash: "الدفع عند الاستلام",
+        fibRefPh: "رقم إيصال FIB أو ملاحظة",
+        sendStore: "إرسال الطلب للماركت (واتساب)",
+        driverBtn: "ملخص AI للتكسي / الموتور",
+        weightNote: "سعر تقديري (يؤكد بعد الوزن)",
+        cats: { all: "الكل", food: "طعام ولحوم", drinks: "مشروبات", cleaning: "منظفات", travel: "سفريات" }
+      },
+      en: {
+        dir: "ltr", sub: "All supermarket departments", promo: "Free delivery on next 3 orders",
+        pill: "Limited time", search: "Search food, drinks, cleaning, or disposables...",
+        heroTitle: "All Joury Bazar departments in one place",
+        heroSub: "Food, drinks, meat, cleaning, and disposables — Cart, GPS & FIB",
+        cartJump: "Cart", cartTitle: "Shopping Cart", empty: "Your cart is empty.",
+        minNote: "Minimum order: 5,000 IQD",
+        total: "Total", curr: "IQD", namePh: "Customer name", phonePh: "Phone (0750...)",
+        motor: "Motorbike delivery", taxi: "Taxi delivery", pickup: "Store pickup",
+        gps: "Pin Location (GPS)", notePh: "Notes (e.g., lean meat, fast delivery)",
+        fibTitle: "Payment via FIB (First Iraqi Bank)",
+        fibDesc: "Send via FIB (local & international transfer support) and add your receipt reference below.",
+        payFib: "FIB (Link / QR / Receipt)", payCash: "Cash on Delivery",
+        fibRefPh: "FIB receipt ref / note (demo)",
+        sendStore: "Send Order to Store (WhatsApp)",
+        driverBtn: "AI Dispatch for Taxi / Motor",
+        weightNote: "Estimated price (confirmed after weighing)",
+        cats: { all: "All", food: "Food & Meat", drinks: "Drinks", cleaning: "Cleaning", travel: "Disposables" }
+      }
+    };
+
+    const PRODUCTS = [
+      { id: "tom", cat: "food", price: 1500, emoji: "🍅", unit: "500g", est: false, name: { ku: "تەماتەیا تازە (٥٠٠ گرام)", ar: "طماطم طازجة (٥٠٠ غ)", en: "Fresh Tomatoes 500g" } },
+      { id: "lamb", cat: "food", price: 15000, emoji: "🥩", unit: "1 kg", est: true, name: { ku: "ملێ بەرخی (١ کغم)", ar: "رقبة غنم (١ كغم)", en: "Lamb Neck 1kg" } },
+      { id: "rice", cat: "food", price: 12000, emoji: "🌾", unit: "5 kg", est: false, name: { ku: "برنجێ خۆش (٥ کغم)", ar: "رز فاخر (٥ كغم)", en: "Premium Rice 5kg" } },
+      { id: "milk", cat: "drinks", price: 2000, emoji: "🥛", unit: "1 L", est: false, name: { ku: "شیرێ تازە (١ لتر)", ar: "حليب طازج (١ لتر)", en: "Fresh Milk 1L" } },
+      { id: "juice", cat: "drinks", price: 1500, emoji: "🧃", unit: "1 L", est: false, name: { ku: "شەربەتا پرتەقاڵێ", ar: "عصير برتقال", en: "Orange Juice 1L" } },
+      { id: "det", cat: "cleaning", price: 4500, emoji: "🧴", unit: "2 L", est: false, name: { ku: "سابوونا شل (پاقژکەر)", ar: "سائل تنظيف", en: "Liquid Detergent 2L" } },
+      { id: "wipe", cat: "cleaning", price: 2500, emoji: "🧼", unit: "pack", est: false, name: { ku: "کەرەستێن پاقژیێ", ar: "مستلزمات تعقيم", en: "Cleaning Pack" } },
+      { id: "cups", cat: "travel", price: 2500, emoji: "🥤", unit: "50 pcs", est: false, name: { ku: "قەدەحێن سەفەری", ar: "أكواب سفري", en: "Disposable Cups 50pk" } },
+      { id: "bags", cat: "travel", price: 2000, emoji: "🛍️", unit: "roll", est: false, name: { ku: "کیسێن سەفەری و زبلێ", ar: "أكياس سفري", en: "Carry & Trash Bags" } }
+    ];
+
+    let lang = "ku";
+    let activeCat = "all";
+    let cart = {};
+    let gps = null;
+
+    function t() { return UI[lang]; }
+
+    function changeLang() {
+      lang = document.getElementById("langSelect").value;
+      const u = t();
+      document.documentElement.lang = lang === "ku" ? "ku" : lang;
+      document.documentElement.dir = u.dir;
+
+      document.getElementById("brandSub").textContent = u.sub;
+      document.getElementById("promoText").textContent = u.promo;
+      document.getElementById("promoPill").textContent = u.pill;
+      document.getElementById("searchInput").placeholder = u.search;
+      document.getElementById("heroTitle").textContent = u.heroTitle;
+      document.getElementById("heroSub").textContent = u.heroSub;
+      document.getElementById("cartTitle").textContent = u.cartTitle;
+      document.getElementById("minOrderNote").textContent = u.minNote;
+      document.getElementById("custName").placeholder = u.namePh;
+      document.getElementById("custPhone").placeholder = u.phonePh;
+      document.getElementById("optMotor").textContent = u.motor;
+      document.getElementById("optTaxi").textContent = u.taxi;
+      document.getElementById("optPickup").textContent = u.pickup;
+      document.getElementById("gpsBtn").textContent = u.gps;
+      document.getElementById("orderNote").placeholder = u.notePh;
+      document.getElementById("fibTitle").textContent = u.fibTitle;
+      document.getElementById("fibDesc").textContent = u.fibDesc;
+      document.getElementById("payFib").textContent = u.payFib;
+      document.getElementById("payCash").textContent = u.payCash;
+      document.getElementById("fibRef").placeholder = u.fibRefPh;
+      document.getElementById("sendStoreBtn").textContent = u.sendStore;
+      document.getElementById("driverBtn").textContent = u.driverBtn;
+
+      renderCats();
+      renderProducts();
+      renderCart();
+    }
+
+    function renderCats() {
+      const u = t();
+      const bar = document.getElementById("catBar");
+      bar.innerHTML = Object.entries(u.cats).map(([k, label]) =>
+        `<button class="cat-btn ${activeCat === k ? "active" : ""}" onclick="setCat('${k}')">${label}</button>`
+      ).join("");
+    }
+
+    function setCat(k) { activeCat = k; renderCats(); renderProducts(); }
+
+    function renderProducts() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const u = t();
+      const list = PRODUCTS.filter(p => {
+        const matchCat = activeCat === "all" || p.cat === activeCat;
+        const label = (p.name[lang] + " " + p.name.en + " " + p.name.ar).toLowerCase();
+        return matchCat && label.includes(q);
+      });
+      document.getElementById("productGrid").innerHTML = list.map(p => `
+        <div class="card">
+          <div class="thumb-wrap">
+            <span class="thumb-emoji">${p.emoji}</span>
+            <button class="plus-btn" onclick="addItem('${p.id}')" aria-label="add">+</button>
+          </div>
+          <div class="title">${p.name[lang]}</div>
+          <div class="meta">${p.unit}${p.est ? " · " + u.weightNote : ""}</div>
+          <div class="price">${p.price.toLocaleString()} ${u.curr}</div>
+        </div>
+      `).join("");
+    }
+
+    function addItem(id) { cart[id] = (cart[id] || 0) + 1; renderCart(); }
+    function stepItem(id, d) {
+      const next = (cart[id] || 0) + d;
+      if (next <= 0) delete cart[id]; else cart[id] = next;
+      renderCart();
+    }
+
+    function renderCart() {
+      const u = t();
+      const entries = Object.entries(cart);
+      let sum = 0, count = 0;
+      const box = document.getElementById("cartList");
+
+      if (!entries.length) {
+        box.innerHTML = `<div class="meta">${u.empty}</div>`;
+      } else {
+        box.innerHTML = entries.map(([id, qty]) => {
+          const p = PRODUCTS.find(x => x.id === id);
+          sum += p.price * qty;
+          count += qty;
+          return `
+            <div class="cart-item">
+              <div><strong>${p.name[lang]}</strong><div class="meta">${(p.price * qty).toLocaleString()} ${u.curr}</div></div>
+              <div class="qty-ctrl">
+                <button onclick="stepItem('${id}', -1)">-</button>
+                <span>${qty}</span>
+                <button onclick="stepItem('${id}', 1)">+</button>
+              </div>
+            </div>`;
+        }).join("");
+      }
+      document.getElementById("cartJumpBtn").textContent = `${u.cartJump} (${count})`;
+      document.getElementById("totalRow").textContent = `${u.total}: ${sum.toLocaleString()} ${u.curr}`;
+      return sum;
+    }
+
+    function grabGPS() {
+      const el = document.getElementById("gpsStatus");
+      if (!navigator.geolocation) { el.textContent = "GPS not supported"; return; }
+      el.textContent = "...";
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          gps = { lat: pos.coords.latitude.toFixed(6), lng: pos.coords.longitude.toFixed(6) };
+          el.textContent = `GPS: https://maps.google.com/?q=${gps.lat},${gps.lng}`;
+        },
+        () => { el.textContent = "GPS permission denied"; }
+      );
+    }
+
+    function buildSummary() {
+      const u = t();
+      const entries = Object.entries(cart);
+      let sum = 0;
+      const lines = entries.map(([id, qty]) => {
+        const p = PRODUCTS.find(x => x.id === id);
+        sum += p.price * qty;
+        return `- ${p.name[lang]} × ${qty} (${(p.price * qty).toLocaleString()} ${u.curr})`;
+      });
+      return {
+        sum,
+        text: [
+          `Joury Bazar Order (${lang.toUpperCase()})`,
+          `Name: ${document.getElementById("custName").value.trim() || "-"}`,
+          `Phone: ${document.getElementById("custPhone").value.trim() || "-"}`,
+          `Delivery: ${document.getElementById("deliveryType").value}`,
+          `Payment: ${document.getElementById("payMethod").value} | Ref: ${document.getElementById("fibRef").value.trim() || "-"}`,
+          `Note: ${document.getElementById("orderNote").value.trim() || "-"}`,
+          gps ? `Map: https://maps.google.com/?q=${gps.lat},${gps.lng}` : "Map: manual",
+          "Items:",
+          ...lines,
+          `Total: ${sum.toLocaleString()} ${u.curr}`
+        ].join("\n")
+      };
+    }
+
+    function sendToStoreWA() {
+      const { sum, text } = buildSummary();
+      if (!sum) return alert("Cart is empty");
+      if (sum < MIN_ORDER_IQD) return alert("Minimum order is 5,000 IQD");
+      window.open(`https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent(text)}`, "_blank");
+    }
+
+    function buildDriverDispatch() {
+      const mode = document.getElementById("deliveryType").value;
+      const name = document.getElementById("custName").value.trim() || "Customer";
+      const phone = document.getElementById("custPhone").value.trim() || "-";
+      const mapLink = gps ? `https://maps.google.com/?q=${gps.lat},${gps.lng}` : "Ask customer for pin";
+      const box = document.getElementById("aiDispatchBox");
+      box.style.display = "block";
+      box.textContent =
+        `[AI Dispatch → ${mode.toUpperCase()}]\n` +
+        `Pickup: Joury Bazar (Duhok)\n` +
+        `Dropoff: ${name} | ${phone}\n` +
+        `Location: ${mapLink}`;
+    }
+
+    function scrollToCart() { document.getElementById("cartPanel").scrollIntoView({ behavior: "smooth" }); }
+
+    changeLang();
+  </script>
+</body>
+</html>
